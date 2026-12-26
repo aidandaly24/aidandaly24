@@ -1,0 +1,23 @@
+name: Profile links
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['README.md', '.github/workflows/links.yml']
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Read public page titles
+        run: |
+          for url in https://racing.aidan-daly.com https://gto.aidan-daly.com https://blameframe.aidan-daly.com https://goathoopers.com/stocks https://aidan-daly.com; do
+            echo "$url"
+            if curl -fsSL --max-time 18 -o "$RUNNER_TEMP/response" --write-out 'HTTP %{http_code}\n' "$url"; then
+              grep -oiE '<title[^>]*>[^<]*' "$RUNNER_TEMP/response" | head -c 120 || true
+              echo
+            else
+              echo "::warning::Could not reach $url"
+            fi
+          done

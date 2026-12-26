@@ -1,0 +1,28 @@
+name: Commit Heights
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/city.yml'
+      - 'commit-heights/**'
+      - 'city.config.json'
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the public contribution calendar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LOGIN: ${{ github.repository_owner }}
+        run: |
+          gh api graphql -f query='query($login: String!){user(login:$login){contributionsCollection{contributionCalendar{weeks{contributionDays{date contributionCount}}}}}}' -f login="$LOGIN" --jq '[.data.user.contributionsCollection.contributionCalendar.weeks[].contributionDays[]]' > "$RUNNER_TEMP/days.json"
+          jq -ce 'select(length>=365) | {days:length, first:first.date, last:last.date, top:(map(.contributionCount)|max), active:(map(select(.contributionCount>0))|length)}' "$RUNNER_TEMP/days.json"
+      - name: Check Manhattan weather and rendering tools
+        run: |
+          node -v
+          google-chrome --version
+          curl --fail --max-time 15 -sS 'https://api.open-meteo.com/v1/forecast?latitude=40.75&longitude=-73.98&current=temperature_2m,weather_code,is_day,cloud_cover&daily=sunrise,sunset&temperature_unit=fahrenheit&timezone=America%2FNew_York&forecast_days=1&timeformat=unixtime' | jq -c '{current,daily}'

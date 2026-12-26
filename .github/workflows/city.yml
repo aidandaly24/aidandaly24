@@ -1,14 +1,21 @@
 name: Commit Heights
 on:
   workflow_dispatch:
+    inputs:
+      previews:
+        description: Regenerate the day, dusk, snow and phone previews
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
       - '.github/workflows/city.yml'
-      - 'commit-heights/**'
+      - 'commit-heights/*.mjs'
+      - 'commit-heights/*.sh'
+      - 'commit-heights/action.yml'
       - 'city.config.json'
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: city-output
   cancel-in-progress: false
@@ -17,22 +24,37 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - name: Verify the renderer
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Check calendar, weather and SVG
         run: node --test commit-heights/test.mjs
-      - name: Read the public contribution calendar
-        env:
-          GH_TOKEN: ${{ github.token }}
-          LOGIN: ${{ github.repository_owner }}
-        run: |
-          gh api graphql -f query='query($login: String!){user(login:$login){contributionsCollection{contributionCalendar{weeks{contributionDays{date contributionCount}}}}}}' -f login="$LOGIN" --jq '[.data.user.contributionsCollection.contributionCalendar.weeks[].contributionDays[]]' > "$RUNNER_TEMP/days.json"
-          jq -ce 'select(length>=365) | {days:length, first:first.date, last:last.date, top:(map(.contributionCount)|max), active:(map(select(.contributionCount>0))|length)}' "$RUNNER_TEMP/days.json"
-      - name: Draw all 365 days
-        env:
-          PREVIEWS: "true"
-        run: |
-          node commit-heights/main.mjs "$RUNNER_TEMP/days.json" city.config.json out
-      - name: Render browser proofs
-        run: bash commit-heights/preview.sh out
-      - name: Publish artwork to the city branch
-        run: bash commit-heights/publish.sh out
+      - id: skyline
+        uses: ./commit-heights
+        with:
+          config: city.config.json
+          previews: ${{ inputs.previews || false }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: skyline
+          path: ${{ steps.skyline.outputs.directory }}
+          if-no-files-found: error
+          retention-days: 1
+  publish:
+    needs: render
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          sparse-checkout: commit-heights/publish.sh
+          sparse-checkout-cone-mode: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: skyline
+          path: ${{ runner.temp }}/skyline
+      - name: Update city branch
+        run: bash commit-heights/publish.sh "$RUNNER_TEMP/skyline"

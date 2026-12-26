@@ -1,0 +1,39 @@
+name: Commit Heights
+description: Draw your last 365 days as a Manhattan waterfront and export animated and still SVGs
+inputs:
+  config:
+    description: Optional path to a JSON file with location, coordinates, timezone and unit
+    required: false
+    default: ''
+  previews:
+    description: Render additional Chrome screenshots on ubuntu-latest
+    required: false
+    default: 'false'
+outputs:
+  directory:
+    description: Folder containing city.svg and still.svg
+    value: ${{ steps.draw.outputs.directory }}
+runs:
+  using: composite
+  steps:
+    - name: Read GitHub contribution dates
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        LOGIN: ${{ github.repository_owner }}
+      run: |
+        set -euo pipefail
+        gh api graphql -f query='query($login: String!){user(login:$login){contributionsCollection{contributionCalendar{weeks{contributionDays{date contributionCount}}}}}}' -f login="$LOGIN" --jq '[.data.user.contributionsCollection.contributionCalendar.weeks[].contributionDays[]]' > "$RUNNER_TEMP/days.json"
+    - name: Render a year in New York
+      id: draw
+      shell: bash
+      env:
+        INPUT_CONFIG: ${{ inputs.config }}
+        PREVIEWS: ${{ inputs.previews }}
+      run: |
+        set -euo pipefail
+        node "$GITHUB_ACTION_PATH/main.mjs" "$RUNNER_TEMP/days.json" "${INPUT_CONFIG:-$GITHUB_ACTION_PATH/new-york.json}" "$RUNNER_TEMP/skyline"
+        if [ "$PREVIEWS" = true ]; then
+          bash "$GITHUB_ACTION_PATH/preview.sh" "$RUNNER_TEMP/skyline"
+        fi
+        echo "directory=$RUNNER_TEMP/skyline" >> "$GITHUB_OUTPUT"

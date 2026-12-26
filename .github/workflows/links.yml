@@ -24,7 +24,8 @@ jobs:
       - name: Check signed-out profile and images
         run: |
           python3 - <<'PY'
-          import os, re, time
+          import os, time
+          from urllib.error import URLError
           from urllib.request import Request, urlopen
           from xml.etree import ElementTree
           from html.parser import HTMLParser
@@ -32,8 +33,15 @@ jobs:
           owner=os.environ['GITHUB_REPOSITORY_OWNER']
           repo=os.environ['GITHUB_REPOSITORY']
           def get(url):
-              with urlopen(Request(url, headers={'User-Agent':'Commit-Heights-Profile-Check/1.0'}), timeout=20) as r:
-                  return r.read().decode()
+              for wait in [1, 2, 4, 8, None]:
+                  try:
+                      with urlopen(Request(url, headers={'User-Agent':'Commit-Heights-Profile-Check/1.0'}), timeout=15) as r:
+                          return r.read().decode()
+                  except (URLError, TimeoutError) as exc:
+                      print(url, exc, flush=True)
+                      if wait is None:
+                          raise
+                      time.sleep(wait)
           class Page(HTMLParser):
               def __init__(self):
                   super().__init__()
@@ -49,6 +57,7 @@ jobs:
           page.feed(get('https://github.com/'+owner))
           art='https://raw.githubusercontent.com/'+repo+'/city/'
           for image in ['city.svg','still.svg']:
+              print(image, 'embedded on profile:', any(art+image in s for s in page.images), flush=True)
               svg=ElementTree.fromstring(get(art+image))
               lots=svg.findall('.//*[@data-day]')
               assert len(lots)==365, image

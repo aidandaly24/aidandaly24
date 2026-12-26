@@ -46,7 +46,7 @@ export function render(days, scene, {animate = true} = {}) {
     haze?['#a9b3bb','#517888','#1b4058']:['#84c7c1','#32849b','#185670','#113d5a'],
     ['#da8492','#654780','#303863','#222a46'],['#365288','#233967','#13274b','#081832']))
   const upper=gradient('horizon',pick(
-    haze?['#3f5e78','#90a8b4','#dfd4c0']:['#326891','#75b3d0','#ffdaa7','#fff1c9'],
+    haze?['#3f5e78','#90a8b4','#dfd4c0']:['#1d5179','#61a0c1','#ffdaa7','#fff1c9'],
     ['#332b61','#995985','#ff8a66','#ffdea0'],['#0a122e','#20275b','#56437a','#cd787e']))
   const flare=(id,c)=>{
     defs.push(`<radialGradient id="${id}"><stop stop-color="${c}" stop-opacity=".76"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`)
@@ -56,7 +56,7 @@ export function render(days, scene, {animate = true} = {}) {
   if(night){
     for(let i=0;i<140;i++)sky.push(circle(rnd()*1800,rnd()*226,.4+num(rnd()),'#fff3ce',opacity(num(.25+rnd()*.7))))
   }
-  const sunX=night?1122:484,sunY=night?72:dusk?198:136
+  const sunX=night?1122:962,sunY=night?72:dusk?181:137
   if(!haze){
     sky.push(circle(sunX,sunY,night?120:310,flare('halo',night?'#75a1e5':'#ffdba2')))
     if(night) sky.push(path('M1140 57a23 23 0 1 1-34 27a26 26 0 0 0 34-27','#fff0c4'))
@@ -75,7 +75,7 @@ export function render(days, scene, {animate = true} = {}) {
   }
   const bird=path('M-15 -4Q-8 -6 0 1Q7 -9 17 -7Q6 -4 0 5Q-7 -1 -15 -4',deep)
   define('gull',bird)
-  if(!night)sky.push(group(`<g>${motion(170,-12,38,.27)}${use('gull',0,0)}${use('gull',48,12)}${use('gull',87,-6)}</g>`,853,89,opacity(.8)))
+  if(!night)sky.push(group(`<g>${motion(170,-12,38,.10)}${use('gull',0,0)}${use('gull',48,12)}${use('gull',87,-6)}</g>`,746,85,opacity(.8)))
   water.push(rect(0,282,1800,518,sea))
   // Sample light in horizontal streaks so the harbor has a surface at small sizes.
   function shimmer(x,y,width,height,tint,n,alpha){
@@ -87,7 +87,7 @@ export function render(days, scene, {animate = true} = {}) {
     return path(d,tint,opacity(alpha))
   }
   for(let j=0;j<6;j++)water.push(shimmer(900,318,1780,500,j%2?deep:waterLight,275,.07+j*.039))
-  water.push(shimmer(425,380,230,432,shine,368,.36),shimmer(386,365,170,400,'#fffdd6',174,.48))
+  water.push(shimmer(952,547,260,255,shine,368,.36),shimmer(975,530,185,295,'#fffdd6',174,.48))
   water.push(jersey(scene))
   const facet=(pts,dy,c,o='')=>poly(pts.map(([x,y])=>[x,y+dy]),c,o)
   const shore=[[391,528],[420,488],[473,471],[556,420],[759,377],[920,357],[1180,334],[1343,319],[1652,311],[1818,312],
@@ -144,7 +144,6 @@ export function render(days, scene, {animate = true} = {}) {
     }
     defs.push(`<pattern id="pan${i}" patternUnits="userSpaceOnUse" width="40" height="60">${Object.entries(panes).map(([c,d])=>path(d,c)).join('')}</pattern>`)
   }
-  const ambient = gradient('ambient',['#132e4b','#2e354e','#040f28'])
   defs.push(`<linearGradient id="shade" x2="0" y2="1"><stop stop-color="#182646" stop-opacity="0"/><stop offset="1" stop-color="#091632" stop-opacity=".58"/></linearGradient>`)
   const tank=rect(-4,-8,1,8,deep)+rect(3,-8,1,8,deep)+rect(-5,-12,10,9,pick('#874737','#67404a','#1b1b38'))+
     rect(-5,-12,3.5,9,pick('#ba7950','#ad6b51','#372642'))+path('M-6 -12L0 -16 6 -12Z',deep)
@@ -205,7 +204,6 @@ export function render(days, scene, {animate = true} = {}) {
   }
   parcels.sort((a,b)=>b.rank-a.rank)
   const sorted=[...days].sort((a,b)=>b.count-a.count||a.date.localeCompare(b.date))
-  const built=new Set()
   for(let i=0;i<365;i++){
     const {date,count}=sorted[i],{x,y,r}=parcels[i]
     const w=Math.floor((r*.86+29)*(.73+rnd()*.61))
@@ -214,7 +212,7 @@ export function render(days, scene, {animate = true} = {}) {
     const height=12+Math.round(38*val**1.54)*5
     const tint=height>=88?any([3,4,5,2,4,5,6]):any([1,1,0,0,2,3,4,5,6])
     const id=`lot${i}`
-    if(!built.has(id)){define(id,highrise(w,height,tint,k));built.add(id)}
+    define(id,highrise(w,height,tint,k))
     const tower=`<g data-day="${date}" data-count="${count}"><title>${date} · ${count}</title>${use(id,0,0)}</g>`
     const fog=x>1140 ? Math.max(0,(4-r)*.057):r<2?.075:0
     project(x,y,tower,1-fog)
@@ -239,7 +237,141 @@ export function render(days, scene, {animate = true} = {}) {
   project(1690,330,highrise(16,239,2,10),.86)
   project(1542,340,highrise(38,184,4,6),.88)
   buildings.sort((a,b)=>a.y-b.y)
-
+  // Piers, promenades and the south end of Manhattan.
+  const lit=pick('#fbf1da','#ffc072','#ffcb6c')
+  const brass=pick('#ac7952','#bf6851','#866067')
+  const terminal=pick('#73b1b2','#bb8589','#446074')
+  const parkTrees=[]
+  seed=3317
+  for(let j=0;j<92;j++){
+    const x=402+rnd()*184
+    const y=coastY(x)-4-rnd()*Math.min(72,(x-388)*.71)
+    parkTrees.push({x,y})
+  }
+  for (let i=0;i<204;i++){
+    const x=500+1300*rnd()
+    if(x>610&&x<767)continue
+    parkTrees.push({x,y:coastY(x)-3-rnd()*14})
+  }
+  parkTrees.sort((a,b)=>a.y-b.y).forEach(({x,y})=>coast.push(tree(x,y,.34+rnd()*.63)))
+  const walk=[]
+  for (let x=440;x<=1804;x+=8)walk.push([x,coastY(x)-1])
+  coast.push(line(walk,granite,4))
+  for(const [x,w,d] of [[794,40,26],[853,17,20],[947,22,27],[987,19,21],[1048,40,40],[1109,39,57],[1194,20,36],[1432,56,24],[1586,18,17]]){
+    const y=coastY(x)+5
+    let s=poly([[0,5],[w,-.2*w+5],[w+d*.93,d*.54+6-.2*w],[d*.93,d*.54+6]],deep)
+    s+=poly([[0,-2],[w,-.2*w-2],[w+d*.93,d*.54-.2*w],[d*.93,d*.54]],granite)
+    for(let k=1;k<d;k+=6)s+=rect(k*.93,k*.54-1,2,7,deep)
+    if(w>=39){
+      s+=poly([[2,-16],[w-4,-.2*w-16],[w+d*.85-4,d*.48-16-.2*w],[2+d*.85,d*.48-16]],lit)
+      s+=poly([[2,-16],[2+d*.85,d*.48-16],[2+d*.85,d*.48-1],[2,-1]],brass)
+      s+=poly([[2+d*.85,d*.48-16],[w+d*.85-4,d*.48-16-.2*w],[w+d*.85-4,d*.48-.2*w],[2+d*.85,d*.48]],deep)
+      for(let k=6;k<w-5;k+=5)s+=rect(k+d*.85,d*.48-12-.2*k,3,8,lampTone())
+    }
+    coast.push(group(s,x,y))
+  }
+  function lampTone(){return night?lit:terminal}
+  let hub=''
+  hub+=path('M-39 14L-68 -4L-26 -26 49 -21 84 -4 83 6 46 20 -36 23Z',deep)
+  hub+=path('M-40 13L-69 -9L-28 -29 50 -27 84 -6 44 14Z',granite)
+  for(let i=0;i<3;i++){
+    const a=path('M0 0L-24 -14V-31L0 -18Z',brass)+path('M0 0V-20L35 -25V-4Z',deep)+
+      path('M-24 -31L-7 -39 13 -36 35 -25 16 -28 0 -20Z',lit)+
+      path('M0 -18L16 -27 35 -24 34 -20Z',terminal)+rect(5,-15,23,12,night?'#ffb135':'#152941')+
+      path('M4 0l14 10v6L4 7ZM29 -3L44 6v6L29 3Z',deep)
+    hub+=group(a,i*36-42,-3*i)
+  }
+  coast.push(group(hub,666,611))
+  for(let j=0;j<5;j++)coast.push(tree(571+j*10,599,.86))
+  const ferry=path('M-60 4L-121 7 -99 4 -156 2 -66 -1 -137 -8 -66 -5 -58 -2Z',waterLight,opacity(.57))+
+    path('M-55 -9H57L46 2 -44 3Z',deep)+
+    path('M-52 -19L-42 -24H39L54 -15V-7H-52Z','#e46a20')+
+    rect(-53,-13,108,4,'#ffac40')+rect(-40,-23,79,3,deep)+
+    rect(-33,-28,66,4,'#e48b2f')+rect(13,-35,16,7,lit)+rect(14,-33,13,3,deep)+
+    path('M-12 -27V-40H-3V-27M-2 -26V-40H5V-26',deep)+
+    path('M-13 -38H5V-35H-13Z','#dd5424')+rect(19,-46,1.3,12,deep)+
+    line([[-44,-16],[43,-16]],night?lit:deep,3.4,' stroke-dasharray="4 2"')+line([[-39,-10],[43,-10]],deep,2,' stroke-dasharray="3 2"')+circle(19,-46,1.6,lit)
+  const liner=path('M-21 1L-81 7 -36 1 -72 -4 -25 -3Z',waterLight,opacity(.6))+
+    path('M-24 -9H29L20 1H-18Z',lit)+path('M-19 -9V-17H9L22 -9Z',terminal)+rect(-14,-15,24,4,deep)+rect(-24,-6,50,2,brass)
+  const pass=(sprite,x,y,dx,dy,time,f,s)=>{
+    const still=[x+dx*f,y+dy*f]
+    const hull=`<g transform="scale(${dx<0?-s:s} ${s})">${sprite}</g>`
+    return animate?group(`<g>${motion(dx,dy,time,f)}${hull}</g>`,x,y):group(hull,...still)
+  }
+  boats.push(pass(ferry,-105,735,1408,-48,95,.621,1.17))
+  boats.push(pass(liner,1632,640,-1780,135,66,.296,1.08))
+  water.push(pass(liner,-54,417,692,-26,57,.475,.71))
+  for(let i=0;i<4;i++){
+    const wind=path('M-13 0H15L9 4H-9Z',deep)+path('M-11 -2L2 -29V-2ZM4 -25L12 -3H4Z',lit)
+    boats.push(group(wind,338+i*40,482+Math.sin(i*5)*18,opacity(.86)))
+  }
+  // Fort Wood and the eleven-point sea wall, with a copper figure facing the harbor.
+  const jade=pick(['#99dbc5','#56af99','#268078','#185464'],['#a3c1aa','#659687','#436a79','#263857'],['#7edaba','#479d91','#2f6a6d','#173755'])
+  const plinth=pick(['#f8d299','#c29a76','#7a645b','#524d52'],['#ffbe75','#ad715d','#71465d','#392742'],['#dab478','#857264','#474358','#282c49'])
+  const statue=[]
+  statue.push(shimmer(0,32,138,84,waterLight,122,.32),shimmer(14,30,94,105,deep,92,.49))
+  const island=[[-189,-24],[-128,-50],[-58,-54],[32,-44],[117,-15],[129,3],[101,22],[43,21],[27,34],[-72,22],[-147,0]]
+  statue.push(facet(island,11,deep),facet(island,7,plinth[2]),facet(island,3,plinth[0]),poly(island,park))
+  for(let i=0;i<22;i++)statue.push(tree(-153+rnd()*208,-20-rnd()*18,.7+rnd()*.77))
+  statue.push(path('M-116 -24L-10 -6L87 8M-88 -40L-52 4M-133 -16L-52 3L-15 7L30 7L57 1L84 -5','none',' stroke="'+plinth[0]+'" stroke-width="4"'))
+  for(let i=0;i<10;i++)statue.push(tree(62+rnd()*51,-10+rnd()*18,.45+rnd()*.68))
+  for(let i=0;i<10;i++)statue.push(tree(-105+6*i,-4+12*rnd(),.56+rnd()*.37))
+  const fort=Array.from({length:22},(_,i)=>{
+    const rad=i%2?56:78,t=i*Math.PI/11+.19
+    return [Math.cos(t)*rad,Math.sin(t)*rad*.35]
+  })
+  statue.push(facet(fort,-3,plinth[3]),facet(fort,-9,plinth[1]),facet(fort,-12,plinth[0]))
+  function baseStone(z,w,h){
+    const x=-.12*w
+    const corners=[[-w,-z-w*.27],[x,-z],[w,-z-w*.21],[0,-z-w*.42]]
+    statue.push(poly([[-w,-z-w*.27],[x,-z],[x,-z-h],[-w,-z-w*.27-h]],plinth[1]))
+    statue.push(poly([[x,-z],[w,-z-w*.21],[w,-z-w*.21-h],[x,-z-h]],plinth[2]))
+    statue.push(facet(corners,-h,plinth[0]))
+  }
+  baseStone(2,43,13)
+  baseStone(17,37,9)
+  baseStone(27,32,5)
+  statue.push(path('M-29 -42L-23 -83L19 -85L28 -39L-4 -31Z',plinth[2])+path('M-29 -42L-23 -83L-3 -78L-4 -31Z',plinth[1]))
+  for(let n=0;n<4;n++){
+    const x=-1+n*6
+    statue.push(rect(x,-68-n*1.3,3.2,17,plinth[3]))
+  }
+  statue.push(path('M4 -34v-8q5 -6 9 -1v7',plinth[3]))
+  baseStone(74,26,5)
+  baseStone(80,24,10)
+  baseStone(91,26,3)
+  baseStone(95,21,5)
+  const robe=(d,j)=>statue.push(path(d,jade[j]))
+  robe('M-23 -109L-14 -139L-13 -161L-17 -181L-29 -191L-28 -201L-19 -205L-7 -194L-5 -198L7 -198L8 -193L18 -189L23 -172L18 -160L15 -155L17 -133L23 -108L30 -104L13 -102L1 -106L-8 -102L-23 -104Z',2)
+  robe('M-24 -108L-16 -137L-13 -159L-5 -177L-7 -146L-12 -110L-6 -104L-18 -106Z',1)
+  robe('M-16 -121L-12 -152L-4 -167L-8 -139L-6 -150Z',0)
+  robe('M-13 -108L-4 -128L0 -155L11 -167L5 -133L10 -110L19 -104L0 -107L-3 -110Z',1)
+  robe('M-5 -107L2 -148L4 -128L9 -110L3 -113L1 -110Z',3)
+  robe('M13 -160L19 -132L25 -107L17 -111L9 -146Z',3)
+  robe('M-7 -195L2 -189L-5 -180L-13 -159L-19 -180L-28 -190L-17 -202Z',1)
+  robe('M-20 -176L-22 -192L-17 -201L-28 -198L-28 -187Z',3)
+  robe('M-21 -183L-12 -193L-16 -199L-21 -193Z',0)
+  robe('M-13 -159L9 -192L16 -188L4 -162L-13 -144L-6 -163Z',2)
+  robe('M-16 -159L0 -177L12 -191L3 -173L-10 -162L-14 -151Z',0)
+  robe('M-12 -148L6 -175L11 -184L6 -163Z',3)
+  robe('M-12 -151L13 -170L8 -159L-7 -144Z',1)
+  // Tablet under the left arm, and the seven rays.
+  robe('M15 -187L32 -195L23 -166L8 -158Z',3)
+  robe('M18 -185L30 -192L22 -172L10 -166Z',1)
+  robe('M16 -184L18 -187L32 -195L31 -193L19 -185L10 -163Z',0)
+  robe('M7 -158L19 -162L25 -178L28 -176L24 -161L17 -154L12 -154Z',2)
+  robe('M-8 -197L-10 -210L-5 -217L5 -217L10 -210L5 -195L2 -191Z',3)
+  robe('M-7 -208L-2 -212L6 -209L5 -202L1 -197L-4 -199Z',1)
+  robe('M-5 -208H0L-2 -204L1 -202L-4 -203Z',0)
+  robe('M-10 -207L-26 -208L-10 -211L-24 -220L-7 -214L-15 -231L-3 -217L0 -237L3 -218L13 -232L8 -215L23 -224L10 -211L27 -214L10 -207L5 -211L-5 -211Z',1)
+  robe('M-10 -208L-9 -214L-2 -218L6 -216L10 -211L9 -208L2 -212L-4 -211Z',0)
+  for(let i=0;i<5;i++)statue.push(rect(-7+i*3,-213-Math.sin(i*.8)*2,1.5,3,jade[3]))
+  robe('M-28 -191L-32 -220L-36 -230L-31 -235L-25 -228L-24 -215L-17 -202Z',2)
+  robe('M-31 -213L-34 -229L-31 -233L-28 -222L-25 -201L-29 -200Z',0)
+  robe('M-33 -221L-37 -238L-41 -242L-40 -247L-22 -247L-21 -242L-26 -237L-28 -222Z',3)
+  statue.push(rect(-42,-246,22,3,plinth[0])+rect(-39,-241,16,2,plinth[1]))
+  statue.push(circle(-31,-257,32,flare('torch','#ffb72e'))+path('M-37 -247Q-44 -257 -35 -265L-35 -259Q-28 -264 -28 -274Q-17 -260 -26 -247Z','#ff9d23')+path('M-35 -247Q-38 -253 -29 -263L-29 -256L-25 -259L-28 -248Z','#fff9b0'))
+  coast.push(group(`<g transform="scale(.92)">${statue.join('')}</g>`,162,673))
   if(wet||snow){
     for(let n=0;n<2;n++){
       let d=''

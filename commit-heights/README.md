@@ -1,6 +1,6 @@
 # Commit Heights
 
-A year of GitHub activity drawn as a little Manhattan. Each date gets a building. The more contributions that day, the taller the building.
+A year of GitHub activity seen from New York Harbor. Jersey City and Hoboken sit across the Hudson. The Brooklyn Bridge crosses the East River in front of Lower Manhattan.
 
 [![New York harbor and its contribution skyline](https://raw.githubusercontent.com/aidandaly24/aidandaly24/city/city.svg)](https://raw.githubusercontent.com/aidandaly24/aidandaly24/city/city.svg)
 
@@ -8,7 +8,9 @@ A year of GitHub activity drawn as a little Manhattan. Each date gets a building
 
 ## Reading the city
 
-The newest day sits on the little point at the left. Move toward the right to go back in time, two weeks per block. The first seven days in a block run from the far shore to the central avenue. The next seven run from the avenue to the near shore. A single floor marks a quiet day. Heights use a logarithmic scale relative to the busiest day so a big spike still leaves room to see smaller differences.
+Each of the past 365 days gets a building. The busiest days cluster near the Financial District and Midtown. A day with no activity gets a low roof. Heights follow a logarithmic curve so you can still see differences between days when one day has a huge spike.
+
+The skyline is a compressed illustration. The six landmark towers, the New Jersey shore and the bridge stay fixed as the calendar rolls forward. Look for 99 Hudson and the stepped silhouette of Jersey City Urby on the left, One World Trade Center above the Battery and the Empire State and Chrysler buildings farther uptown.
 
 Open the SVG on its own and hover over a building for its date and contribution count. GitHub embeds it as an image, so the hover labels work best in the standalone SVG. Look for the fox crossing the bridge.
 
@@ -31,14 +33,14 @@ Replace both instances of `USER/USER` with your profile repository in this snipp
 </picture>
 ```
 
-Change the location label, coordinates, IANA timezone and temperature unit (`fahrenheit` or `celsius`) in the config to use your local weather. The architecture stays New York. The SVG includes the date and count for each day that GitHub returns to the workflow. Keep the default repository token to draw the public calendar.
+Change the location label, coordinates, IANA timezone and temperature unit (`fahrenheit` or `celsius`) in the config to use your local weather. The view stays on New York Harbor. The SVG includes the date and count for each day that GitHub returns to the workflow. Keep the default repository token to draw the public calendar.
 
 ## How it works
 
 - [data.mjs](data.mjs) validates 365 consecutive dates and looks up current conditions. Missing weather hides the temperature and condition. A missing or incomplete calendar leaves the last successful image intact.
-- [render.mjs](render.mjs) projects streets, towers and boats into SVG. No JavaScript runs in the image. The still version skips every animation.
+- [render.mjs](render.mjs) projects streets, towers and boats into SVG. The [Hudson waterfront](jersey.mjs), [six landmarks](landmarks.mjs) and [Brooklyn Bridge](bridge.mjs) have their own drawing routines. No JavaScript runs in the image. The still version skips every animation.
 - [test.mjs](test.mjs) covers calendar gaps, a leap day, an empty year, daylight saving time, weather fallbacks and SVG references. Run `node --test commit-heights/test.mjs` with Node 22 or newer.
-- The render job has read access. A separate publisher writes the resulting images to the `city` branch. Select **previews** on a manual run to regenerate the browser screenshots as well.
+- The render job has read access. A separate publisher writes the resulting images to the `city` branch. The workflow refreshes the browser screenshots on renderer changes. Select **previews** to update those screenshots during a manual run.
 
 Calendar data from [GitHub](https://docs.github.com/en/graphql). Weather data from [Open-Meteo](https://open-meteo.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with [National Weather Service](https://www.weather.gov/documentation/services-web-api) station observations as a fallback for New York. The renderer maps observations to short condition labels, colors and animation.
 

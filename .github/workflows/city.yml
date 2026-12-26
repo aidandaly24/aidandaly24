@@ -33,7 +33,7 @@ jobs:
         uses: ./commit-heights
         with:
           config: city.config.json
-          previews: ${{ inputs.previews || false }}
+          previews: ${{ github.event_name == 'push' || inputs.previews || false }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: skyline

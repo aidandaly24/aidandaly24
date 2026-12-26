@@ -198,7 +198,7 @@ export function render(days, scene, {animate = true} = {}) {
       const downtown=Math.exp(-(((x-766)/260)**2))
       const midtown=Math.exp(-(((x-1508)/252)**2))
       const mass=downtown*(1.1+.43*Math.sin((x-706)/41))+.92*midtown
-      const rank=mass*(1-r*.065)+rnd()*.86-r*.037
+      const rank=mass*(1-r*.065)+rnd()*.86-r*.037-(x>1557&&x<1625&&y>347?.44:0)
       parcels.push({x,y,r,rank})
     }
   }
@@ -225,8 +225,8 @@ export function render(days, scene, {animate = true} = {}) {
   feature('wall',850,480,.99)
   feature('pine',968,493,.95)
   feature('woolworth',1063,411,.94)
-  feature('empire',1370,343,.79,.9)
-  feature('chrysler',1592,348,.72,.92)
+  feature('empire',1370,354,.855,.93)
+  feature('chrysler',1592,356,.858,.96)
   // Glass neighbors at the Trade Center, the supertalls uptown and residential infill.
   project(571,443,highrise(58,203,4,7))
   project(745,440,highrise(61,225,5,9))
@@ -257,6 +257,28 @@ export function render(days, scene, {animate = true} = {}) {
   const walk=[]
   for (let x=440;x<=1804;x+=8)walk.push([x,coastY(x)-1])
   coast.push(line(walk,granite,4))
+  // The elevated East River drive bends along the shoreline above the piers.
+  const roadPoints=[]
+  for(let x=712;x<=1832;x+=16) roadPoints.push([x,coastY(x)-4])
+  const raised=(h)=>roadPoints.map(([x,y])=>[x,y-h])
+  for(let n=0;n<roadPoints.length;n+=2){
+    const [x,y]=roadPoints[n]
+    coast.push(rect(x,y-8,5,13,deep),rect(x,y-8,1.4,11,granite))
+  }
+  coast.push(line(raised(3),deep,10),line(raised(7),granite,11),line(raised(7),asphalt,8),
+    line(raised(7),lit,.9,' stroke-dasharray="6 5"'))
+  for(let n=0;n<roadPoints.length;n+=2){
+    const [x,y]=roadPoints[n]
+    coast.push(line([[x,y-2],[x,y-15],[x-3,y-16]],deep,1.25),circle(x-3,y-16,1.6,lit))
+  }
+  for(let i=0;i<26;i++){
+    const sign=i%2?1:-1
+    const road=sign>0?raised(9):raised(5).reverse()
+    const at=(i+.3)/26
+    const body=path('M-5 -3h9l2 3H-5Z',any(['#ffb226','#ffb226','#e4e5d7','#b43a2b','#132739']))+
+      path('M-4 -3l2 -2h4l1 2z',deep)+circle(5*sign,-1,1.2,'#ffe199')+circle(-4*sign,-1,.8,'#e54522')
+    coast.push(animate?`<g><animateMotion path="M${coords(road)}" rotate="0" dur="42s" begin="-${num(42*at)}s" repeatCount="indefinite"/>${body}</g>`:group(body,...road[Math.floor(at*road.length)]))
+  }
   for(const [x,w,d] of [[794,40,26],[853,17,20],[947,22,27],[987,19,21],[1048,40,40],[1109,39,57],[1194,20,36],[1432,56,24],[1586,18,17]]){
     const y=coastY(x)+5
     let s=poly([[0,5],[w,-.2*w+5],[w+d*.93,d*.54+6-.2*w],[d*.93,d*.54+6]],deep)
@@ -267,6 +289,10 @@ export function render(days, scene, {animate = true} = {}) {
       s+=poly([[2,-16],[2+d*.85,d*.48-16],[2+d*.85,d*.48-1],[2,-1]],brass)
       s+=poly([[2+d*.85,d*.48-16],[w+d*.85-4,d*.48-16-.2*w],[w+d*.85-4,d*.48-.2*w],[2+d*.85,d*.48]],deep)
       for(let k=6;k<w-5;k+=5)s+=rect(k+d*.85,d*.48-12-.2*k,3,8,lampTone())
+    }
+    if(w>=39){
+      for(let e=5;e<d*.8;e+=5) s+=rect(2+e,e*.555-12,2.4,6,deep)
+      for(let e=4;e<w-4;e+=7) s+=line([[e,-16-.2*e],[e+d*.84,d*.48-16-.2*e]],brass,.7,opacity(.7))
     }
     coast.push(group(s,x,y))
   }
@@ -283,7 +309,7 @@ export function render(days, scene, {animate = true} = {}) {
   }
   coast.push(group(hub,666,611))
   for(let j=0;j<5;j++)coast.push(tree(571+j*10,599,.86))
-  const ferry=path('M-60 4L-121 7 -99 4 -156 2 -66 -1 -137 -8 -66 -5 -58 -2Z',waterLight,opacity(.57))+
+  const ferry=path('M-49 3L-121 7 -99 4 -156 2 -66 -1 -137 -8 -66 -5 -58 -2Z',waterLight,opacity(.57))+
     path('M-55 -9H57L46 2 -44 3Z',deep)+
     path('M-52 -19L-42 -24H39L54 -15V-7H-52Z','#e46a20')+
     rect(-53,-13,108,4,'#ffac40')+rect(-40,-23,79,3,deep)+
@@ -298,12 +324,15 @@ export function render(days, scene, {animate = true} = {}) {
     const hull=`<g transform="scale(${dx<0?-s:s} ${s})">${sprite}</g>`
     return animate?group(`<g>${motion(dx,dy,time,f)}${hull}</g>`,x,y):group(hull,...still)
   }
-  boats.push(pass(ferry,-105,735,1408,-48,95,.621,1.17))
-  boats.push(pass(liner,1632,640,-1780,135,66,.296,1.08))
-  water.push(pass(liner,-54,417,692,-26,57,.475,.71))
-  for(let i=0;i<4;i++){
+  boats.push(pass(ferry,-110,797,2120,-232,126,.39,1.17))
+  water.push(pass(liner,1950,553,-2160,221,101,.369,1.05))
+  water.push(pass(liner,-54,408,692,-26,57,.475,.71))
+  for(let i=0;i<3;i++){
     const wind=path('M-13 0H15L9 4H-9Z',deep)+path('M-11 -2L2 -29V-2ZM4 -25L12 -3H4Z',lit)
-    boats.push(group(wind,338+i*40,482+Math.sin(i*5)*18,opacity(.86)))
+    const size=[.69,1.04,.81][i]
+    const rig=line([[2,-34],[2,1]],deep,1)+path('M2 -34l9 2 -9 2Z','#d23d39')
+    const yacht=wind+rig+line([[-16,6],[10,6]],waterLight,1,opacity(.45))
+    water.push(group(`<g transform="scale(${size})">${yacht}</g>`,298+i*43,489+Math.sin(i*4)*26,opacity(.93)))
   }
   // Fort Wood and the eleven-point sea wall, with a copper figure facing the harbor.
   const jade=pick(['#99dbc5','#56af99','#268078','#185464'],['#a3c1aa','#659687','#436a79','#263857'],['#7edaba','#479d91','#2f6a6d','#173755'])
@@ -371,7 +400,7 @@ export function render(days, scene, {animate = true} = {}) {
   robe('M-33 -221L-37 -238L-41 -242L-40 -247L-22 -247L-21 -242L-26 -237L-28 -222Z',3)
   statue.push(rect(-42,-246,22,3,plinth[0])+rect(-39,-241,16,2,plinth[1]))
   statue.push(circle(-31,-257,32,flare('torch','#ffb72e'))+path('M-37 -247Q-44 -257 -35 -265L-35 -259Q-28 -264 -28 -274Q-17 -260 -26 -247Z','#ff9d23')+path('M-35 -247Q-38 -253 -29 -263L-29 -256L-25 -259L-28 -248Z','#fff9b0'))
-  coast.push(group(`<g transform="scale(.92)">${statue.join('')}</g>`,162,673))
+  coast.push(group(`<g transform="scale(.92)">${statue.join('')}</g>`,197,667))
   if(wet||snow){
     for(let n=0;n<2;n++){
       let d=''
@@ -384,7 +413,7 @@ export function render(days, scene, {animate = true} = {}) {
   const skyLabel=[scene.degrees,scene.sky].filter(Boolean).join(' · ')
   const label=(x,y,t,size,bold=400)=>`<text x="${x}" y="${y}" font-size="${size}" font-weight="${bold}">${esc(t)}</text>`
   const large=label(48,60,scene.location==='New York'?'New York Harbor':scene.location,40,650)+label(49,102,[scene.stamp,skyLabel].filter(Boolean).join(' · '),25)
-  const small=label(39,70,[scene.location,scene.degrees].filter(Boolean).join(' · '),49,650)
+  const small=label(36,67,[scene.location==='New York'?'NY Harbor':scene.location,scene.degrees].filter(Boolean).join(' · '),49,650)
   const weatherLabel=`<style>@media(max-width:550px){.wide{display:none}.small{display:inline}}</style><g font-family="system-ui, sans-serif" fill="#fff" style="text-shadow:0 2px 6px #14264360"><g class="wide">${large}</g><g class="small" display="none">${small}</g></g>`
   const desc=`${scene.location} · ${scene.stamp} · ${skyLabel}. New York Harbor with Jersey City across the Hudson. ${days.length} dates, ${days[0].date} to ${days.at(-1).date}. Taller buildings mark busier days.`
   defs.push(`<clipPath id="frame">${rect(0,0,1800,800,'white',' rx="22"')}</clipPath>`)

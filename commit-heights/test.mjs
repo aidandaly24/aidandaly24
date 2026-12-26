@@ -53,7 +53,7 @@ test('a quiet year is renderable, and reduced motion is static',()=>{
   const zero=days.map(day=>({...day,count:0}))
   const still=render(zero,{...scene,location:'A & <B>',period:'night'},{animate:false})
   assert.match(still,/A &amp; &lt;B&gt;/)
-  assert.doesNotMatch(still,/NaN|Infinity|animateTransform|@keyframes/)
+  assert.doesNotMatch(still,/NaN|Infinity|<animate|@keyframes/)
 })
 
 test('New York station fallback converts units and handles missing temperatures',()=>{
@@ -64,4 +64,19 @@ test('New York station fallback converts units and handles missing temperatures'
   assert.equal(alt.period,'day')
   assert.equal(fromStation({temperature:{value:null}},'fahrenheit'),undefined)
   assert.equal(conditions(config,Date.parse('2026-12-26T21:40:00Z')).period,'twilight')
+})
+
+test('the architecture keeps all dates across lighting and weather changes',()=>{
+  const counts = new Map(days.map(d=>[d.date,d.count]))
+  for (const [period,sky] of [['day','Clear'],['twilight','Rain'],['night','Snow']]) {
+    const svg = render(days,{...scene,period,sky})
+    const ids = [...svg.matchAll(/ id="([^"]+)"/g)].map(m=>m[1])
+    assert.equal(new Set(ids).size,ids.length)
+    const entries=[...svg.matchAll(/data-day="([^"]+)" data-count="(\d+)"/g)]
+    assert.equal(entries.length,365)
+    for(const [,date,count] of entries) assert.equal(counts.get(date),Number(count))
+    assert.match(svg,/Jersey City across the Hudson/)
+    assert.match(svg,/brBridge/)
+    assert.ok(svg.length<1500000)
+  }
 })

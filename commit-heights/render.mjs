@@ -1,5 +1,5 @@
 // Manhattan in oblique projection. Each lot corresponds to one contribution day.
-export function render(days, scene, {animate = true, compact = false} = {}) {
+export function render(days, scene, {animate = true} = {}) {
   const night = scene.period === 'night'
   const dusk = scene.period === 'twilight'
   const day = !night && !dusk
@@ -35,7 +35,7 @@ export function render(days, scene, {animate = true, compact = false} = {}) {
     return `url(#${id})`
   }
   const sea = gradient('harbor',pick(
-    haze ? ['#526581','#7697a9','#9fbfcd'] : ['#135575','#2389a6','#60bbc1'],
+    haze ? ['#526581','#7697a9','#9fbfcd'] : ['#0c3b5f','#187994','#62c2bf'],
     ['#332b61','#775387','#ec926e'],['#090e29','#142850','#194569']),
     'x1=".1" y1="0" x2=".7" y2="1"')
   const light = pick('#ffebaa','#ffce77','#ffc760')
@@ -122,6 +122,7 @@ export function render(days, scene, {animate = true, compact = false} = {}) {
     street.push(animate?group(`<g>${motion(dx,dy,24+(i%3)*4,f)}${car}</g>`,x,y):group(car,x+dx*f,y+dy*f))
   }
   // Project the long facades toward the viewer. Reuse window patterns and building geometry.
+  seed = 3308
   const facades = pick(
     [['#506381','#9baab3','#ece4cf'],['#7e534e','#c87a57','#f9ce94'],['#354a68','#536e83','#b4d8e1'],['#647490','#c2bbb1','#f6edd8'],['#306075','#709ca7','#d2eee9']],
     [['#4b385a','#987089','#ffc490'],['#582e4a','#b25d57','#ffab70'],['#302e59','#625384','#e3918d'],['#58405a','#c08176','#ffce9c'],['#363661','#596896','#efb69a']],
@@ -157,6 +158,25 @@ export function render(days, scene, {animate = true, compact = false} = {}) {
   }
   function building(floors,palette,variant,crown){
     const h=floors*6, pa=facades[palette]
+    // The busiest day gets a tapered glass tower. Two smaller Art Deco spires flank it.
+    if(crown===1){
+      const steel = pick('#254668','#534576','#142954')
+      const glass = pick('#7bb8cb','#e29186','#447294')
+      const sky = pick('#deffff','#ffe2a6','#86e5fb')
+      const roof = h+23
+      let tower = path(`M-23 -3L-13 -${roof}L2 -${roof-4}L-8 9Z`,steel)+
+        path(`M-8 9L2 -${roof-4}L13 -${roof-6}L23 3Z`,glass)+
+        path(`M-8 9L13 -${roof-6}L23 3Z`,pa[0])+
+        path(`M-23 -3L2 -${roof-4}L-8 9Z`,pa[1])
+      for(let i=1;i<roof/5;i++){
+        const r=5*i/roof
+        tower+=line([[-22+r*10,-3-i*5],[-8+r*10,8-i*5-10*r],[22-9*r,2-i*5+2*r]],i%5===0?light:sky,i%5===0?1.4:.8,opacity(i%5===0?.9:.55))
+      }
+      tower+=path(`M-13 -${roof}l12 -3 14 9 -11 2z`,sky)+
+        line([[0,-roof],[0,-roof-39]],sky,2)+rect(-3,-roof-14,6,13,pa[0])+
+        circle(0,-roof-39,2.3,'#ff5140',animate?' class="blink"':'')
+      return tower
+    }
     const w=variant%3===2?.68:.77,d=variant%2?.68:.745
     let s=cuboid(w,d,0,h,pa,variant)
     if(floors>3) s+=cuboid(w+.02,d+.02,h,1.6,pa)
@@ -195,16 +215,38 @@ export function render(days, scene, {animate = true, compact = false} = {}) {
     const [x,y]=age===0?[-.63,mid]:[X(col),Y(row)]
     const {date,count}=days[i]
     const [u,v]=g(x,y)
-    const f=1+Math.round(25*Math.log1p(count)/Math.log1p(peak))
-    const crown=count>0 && topSites.includes(i)?(topSites[0]===i?1:2):0
+    seed=Number(date.replaceAll('-','')) * 38737
+    const f=1+Math.round(27*(Math.log1p(count)/Math.log1p(peak))**1.4)
+    const crown=count>0 && topSites.includes(i) && v>f*6+74?(topSites[0]===i?1:2):0
     const variant=Math.floor(rnd()*12),palette=f>=13?any([0,2,3,4]):any([0,1,1,2,3])
     const id=`b${f}-${palette}-${variant}-${crown}`
     if(!built.has(id)){define(id,building(f,palette,variant,crown));built.add(id)}
     const shadow=path('M-25 -4l29 -6 18 12 -35 8 -17 -6z','#08172f',opacity(.32))
-    const html=`<g data-day="${date}" data-count="${count}"><title>${date} · ${count}</title>${group(shadow+use(id,0,0),u,v)}</g>`
+    const garden = count===0 && variant%2===1 ? use('tree',-11,-9)+use('tree',-4,-8) : ''
+    const html=`<g data-day="${date}" data-count="${count}"><title>${date} · ${count}</title>${group(shadow+use(id,0,0)+garden,u,v)}</g>`
     blocks.push({v,html})
   }
   blocks.sort((a,b)=>a.v-b.v)
+  // A tree-lined waterfront boulevard in front of the piers.
+  const strip = []
+  const across = (x,y) => [x,-x*.175+y]
+  const lane = (y,w,color) => poly([across(0,y),across(765,y),across(765,y+w),across(0,y+w)],color)
+  strip.push(lane(0,23,edge),lane(0,18,land),lane(2,13,road),line([across(2,9),across(762,9)],light,1,' stroke-dasharray="8 9"'))
+  for(let i=0;i<9;i++){
+    const pos=(i+.7)/9
+    const dir=i%2===0?1:-1
+    const [a,b]=across(dir===1?4:742,dir===1?13:7)
+    const lightcone=!night?'':path('M14 -1l24 -8v8z','#fff9c6',opacity(.3))
+    const vehicle = lightcone+use(i%3?'cab':'bus',0,0)
+    const car=animate?`<g>${motion(dir*738,-dir*129.15,32,pos)}${vehicle}</g>`:group(vehicle,...across(dir*738*pos,0))
+    strip.push(group(car,a,b))
+  }
+  for(let i=2;i<762;i+=21){
+    const [x,y]=across(i,19)
+    strip.push(rect(x,y-9,1.65,10,edge)+circle(x,y-9,2.1,lamp))
+    if(!day)strip.push(circle(x,y-9,5,lamp,opacity(.17)))
+  }
+  front.push(group(strip.join(''),...g(1.55,D+.34)))
   // Brooklyn Bridge. A road deck with two masonry towers and a suspended span.
   const bridge = []
   const steel = pick('#23384c','#302641','#101727')
@@ -265,7 +307,7 @@ export function render(days, scene, {animate = true, compact = false} = {}) {
   const ferry = (x,y,w,t) => group(animate?`<g>${motion(w,-w*.175,52,t)}${boat}</g>`:group(boat,w*t,-w*t*.175),x,y)
   water.push(ferry(205,772,1500,.52),ferry(-80,206,1080,.62))
   // Liberty Island
-  const green=pick('#479585','#508678','#498d87')
+  const green=pick('#77d7af','#508678','#498d87')
   front.push(group(
     path('M-67 17L-36 0 28 -8 62 9 65 17 9 31 -41 32Z',edge)+
     path('M-67 11L-36 -8 28 -15 62 4 65 11 9 25 -41 26Z',treeColor[1])+
@@ -290,10 +332,16 @@ export function render(days, scene, {animate = true, compact = false} = {}) {
   if(scene.sky==='Fog')fx.push(rect(0,0,1584,704,'#d8e7ef',opacity(.26)))
   const skyLabel=[scene.degrees,scene.sky].filter(Boolean).join(' · ')
   const label = (x,y,t,size,bold=false) => `<text x="${x}" y="${y}" font-size="${size}" font-weight="${bold?650:400}" fill="#fff">${esc(t)}</text>`
-  const weatherLabel = `<g font-family="system-ui, sans-serif">${label(48,70,scene.location,44,true)}${label(49,111,scene.stamp,26)}${label(49,147,skyLabel,26)}</g>`
+  const c = scene.location
+  const strong = c.length>13?36:47
+  const large=label(48,72,c,strong,true)+label(49,117,scene.stamp,31)+label(49,158,skyLabel,31)
+  const small=label(38,65,c,48,true)+label(38,118,skyLabel,40)
+  const weatherLabel=`<style>@media(max-width:550px){.wide{display:none}.small{display:inline}}</style><g font-family="system-ui, sans-serif"><g class="wide">${large}</g><g class="small" display="none">${small}</g></g>`
   const summary = `${scene.location} · ${scene.stamp} · ${skyLabel}`
   const desc=`${summary}. ${days.length} days from ${days[0].date} to ${days.at(-1).date}. Each building represents one day. Taller buildings mean more contributions.`
   defs.push(`<clipPath id="frame">${rect(0,0,1584,704,'white',' rx="22"')}</clipPath>`)
+  const wash=gradient("shade",pick(["#0b244c","#0d455f"],["#2b1e4c","#684667"],["#050d23","#14234a"]))
+  water.push(path("M0 0H1584V200L0 475Z",wash,opacity(.045)))
   const artwork = water.join('')+quay.join('')+street.join('')+blocks.map(b=>b.html).join('')+front.join('')+fx.join('')
   const anim=animate?'<style>@keyframes flash{0%,85%{opacity:1}92%{opacity:.25}} .blink{animation:flash 2.8s infinite}</style>':''
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1584" height="704" viewBox="0 0 1584 704" role="img"><title>${esc(desc)}</title>${anim}<defs>${defs.join('')}</defs><g clip-path="url(#frame)">${artwork}${weatherLabel}</g></svg>\n`

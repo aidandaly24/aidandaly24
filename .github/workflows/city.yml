@@ -18,6 +18,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+      - name: Verify the renderer
+        run: node --test commit-heights/test.mjs
       - name: Read the public contribution calendar
         env:
           GH_TOKEN: ${{ github.token }}

@@ -12,17 +12,17 @@ export function jersey(scene) {
     tone('#9298a4','#785a79','#1d2946'),
     // receding skyline, illuminated and shaded glass, deep shadow
     tone('#7f8c9e','#674e73','#172444'),
-    tone('#bcb0a7','#ba7b7d','#2c3556'),
-    tone('#68849c','#64527a','#233559'),
-    tone('#4f6a86','#493f64','#14213d'),
+    tone('#d7b092','#d38078','#2c3556'),
+    tone('#65829a','#574a74','#233559'),
+    tone('#3f607c','#40385c','#14213d'),
     // highlights, warm masonry, waterside trees, island edge
-    tone('#f3d6ad','#ffc28f','#b48269'),
-    tone('#b5826e','#9d5862','#3d2d48'),
+    tone('#ffdb9f','#ffcc85','#b48269'),
+    tone('#c27e5d','#9d5862','#3d2d48'),
     tone('#506b75','#494365','#122137'),
     tone('#485f78','#3d375b','#111b35'),
     // light reflected from windows, tower's sky-facing glass, clock tower
     tone('#fff2cd','#ffd991','#ffcf7e'),
-    tone('#95b3bf','#8c708e','#344367'),
+    tone('#94afbd','#8c708e','#344367'),
     tone('#54827d','#65647a','#40617a')
   ]
   let seed=1896
@@ -49,6 +49,13 @@ export function jersey(scene) {
   }
   defs+=`<g id="njcrown">${paint('M-6 0l-2 -5 1 -6 5 -4 6 1 4 4v6L4 0Z',10)+paint('M-8 -5l1 -6 5 -4 3 1 -4 5v4Z',14)}</g>`
   let hills='',skyline='',bank='',piers='',ripples=''
+  // Keep the far ridge opaque over the horizon even on foggy days.
+  let ridgeline='M0 364'
+  for(let x=0;x<=1800;x+=12){
+    const y=266+Math.sin(x*.023)*5+Math.cos(x*.051)*2+Math.sin(x*.12)-x*.011
+    ridgeline+='L'+x+' '+Math.round(y)
+  }
+  const haze=paint(ridgeline+'L1800 293Z',tone('#ebc9ad','#cc8c90','#3a3f61'))
   // Blue-violet ridge lines get closer to the river toward the north.
   for(let layer=0;layer<3;layer++){
     let d='M0 364'
@@ -105,7 +112,7 @@ export function jersey(scene) {
   let floors='',struts=''
   for(let y=-133;y<-4;y+=4)floors+=`M-28 ${y}l15 3 42 -3v1l-42 3 -15 -3Z`
   for(const x of [-27,-24,-21,-18,-14,-10,-5,2,9,16,22,27])struts+=box(x,-132,1,132)
-  gold+=paint(struts,13,.68)+paint(floors,11,.54)+rect(-14,-135,2,135,8,.85)+rect(-22,-72,1.5,69,12,.69)
+  gold+=paint(struts,13,.68)+paint(floors,11,.54)+rect(-14,-135,2,135,8,.85)+rect(-22,-72,1.5,69,12,.69)+rect(-23,-151,2,144,8,.82)+rect(-12,-134,2,131,12,.49)
   gold+=paint('M-23 -154l13 4 34 -3v1l-34 3 -13 -4Z',12)
   skyline+=shift(230,shore(230)-19,gold)
   skyline+=office(259,31,121,13,6)+office(280,24,110,5,7)
@@ -117,7 +124,7 @@ export function jersey(scene) {
   for(const [x,h] of [[-23,133],[-19,160],[-14,176],[-8,191],[-2,195],[9,186],[14,167],[18,151]]) {
     tower+=rect(x,-h,2,h,x<0?8:13)+rect(x,-h,5,1.5,12)
   }
-  tower+=rect(2,-193,6,183,7,.8)+rect(3,-193,1.5,183,13)+rect(-2,-195,12,2,12)
+  tower+=rect(2,-193,6,183,7,.8)+rect(3,-193,1.5,183,13)+rect(-2,-195,12,2,12)+rect(-8,-191,2,168,12,.76)+rect(-19,-159,1,134,12,.8)
   skyline+=shift(320,shore(320)-16,tower)
   // Exchange Place to Harborside to Newport.
   skyline+=office(341,32,76,13,6)+office(372,25,68,5,7)+office(398,37,81,5,6)
@@ -125,8 +132,8 @@ export function jersey(scene) {
   for(let n=0;n<7;n++){
     const x=n%3===2?-27:n%3===1?-15:-20
     const y=-21*(n+1)
-    urby+=rect(x,y,42,22,7)+rect(x,y,12,21,6)+rect(x+1,y+1,40,18,tex('w2'),.86)+
-      paint(`M${x} ${y}l7 -3 36 1 -1 2Z`,13)+rect(x,y+18,42,3,11)+rect(x,y,12,1,8)
+    urby+=rect(x,y,42,22,7)+rect(x,y,12,21,5)+rect(x+1,y+1,40,18,tex('w2'),.86)+
+      paint(`M${x} ${y}l7 -3 36 1 -1 2Z`,13)+rect(x,y+18,42,3,11)+rect(x,y,12,1,8)+rect(x+10,y,1,18,8,.94)
   }
   skyline+=shift(480,shore(480)-18,urby)
   for(const [x,w,h] of [[442,27,62],[502,21,59],[531,24,64],[585,24,72],[614,17,56],[678,20,54],[730,19,41]])skyline+=office(x,w,h,5,7)
@@ -167,8 +174,21 @@ export function jersey(scene) {
   // Ferry slips, timber pile lines and broken glints on the river.
   for(const x of [7,41,115,164,205,259,274,329,356,420,465,495,570,610,684,724,822,852,891,1000,1180,1350,1600]){
     const y=shore(x)-2,w=12+rnd(19),d=4+rnd(9)
-    piers+=shift(x,y,paint(`M0 0h${w}l${d} ${d}v3h-${w}L0 1Z`,11)+
-      paint(`M0 0h${w}l${d} ${d}h-${w}Z`,5)+rect(d,d-1,w,1,8))
+    let pier=paint(`M0 0h${w}l${d} ${d}v3h-${w}L0 1Z`,11)+
+      paint(`M0 0h${w}l${d} ${d}h-${w}Z`,5)+rect(d,d-1,w,1,8)
+    for(let n=1;n<w;n+=6)pier+=rect(n+d,d,1.4,5,11)
+    if(w>=17 && x%3!==0){
+      const l=w-6
+      // The light roof of a passenger shelter seen end-on from the harbor.
+      pier+=shift(d+2,d-2,rect(0,-5,l,5,7)+
+        rect(1,-4,l-2,3,tex('w0'))+
+        paint(`M-4 -8h${l}l5 3h-${l}Z`,8)+
+        paint('M-4 -8l4 3v5l-4 -2Z',9)+
+        rect(0,-5,l,1,12,.85))
+    }else{
+      pier+=rect(d+1,d-7,1,8,11)+rect(d,d-7,3,1.4,12)
+    }
+    piers+=shift(x,y,pier)
   }
   const reflection=['','','','']
   for(let i=0;i<86;i++){
@@ -181,5 +201,5 @@ export function jersey(scene) {
   }
   ripples+=paint('M0 363L1800 292V300L0 377Z',7,.23)
   reflection.forEach((s,i)=>ripples+=paint(s,[11,13,12,12][i],i===3?.88:i===2?(day?.38:.66):.31))
-  return `<defs>${defs}</defs><g opacity="${mist?.68:.96}">${hills}${skyline}${bank}${ripples}${piers}</g>`
+  return `<defs>${defs}</defs>${haze}<g opacity="${mist?.68:.96}">${hills}${skyline}${bank}${ripples}${piers}</g>`
 }

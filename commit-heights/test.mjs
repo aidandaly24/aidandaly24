@@ -94,3 +94,15 @@ test('New York uses only NWS observations and follows the sun without a weather 
   ]
   for(const [utc,period] of samples)assert.equal(conditions(config,Date.parse(utc)).period,period,utc)
 })
+
+test('no snapshot clock or calendar label in either profile image',()=>{
+  for(const animate of [true,false]){
+    const svg=render(days,{...scene,stamp:'Dec 26 · 10:51 PM EST'},{animate})
+    const labels=[...svg.matchAll(/<text\b[^>]*>([^<]*)<\/text>/g)].map(m=>m[1])
+    assert.deepEqual(labels,['New York Harbor','43°F · Snow','NY Harbor · 43°F'])
+    assert.doesNotMatch(svg,/10:51|Dec 26|[AP]M E[SD]T/)
+    assert.match(svg,/data-day="/)
+    const offline=render(days,conditions(config,now),{animate})
+    assert.doesNotMatch(offline,/\d{1,2}:\d\d (?:AM|PM)|<text[^>]*><\/text>/)
+  }
+})

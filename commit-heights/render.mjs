@@ -412,10 +412,10 @@ export function render(days, scene, {animate = true} = {}) {
   if(scene.sky==='Fog')fx.push(rect(0,0,1800,800,'#d8e7ef',opacity(.22)))
   const skyLabel=[scene.degrees,scene.sky].filter(Boolean).join(' · ')
   const label=(x,y,t,size,bold=400)=>`<text x="${x}" y="${y}" font-size="${size}" font-weight="${bold}">${esc(t)}</text>`
-  const large=label(48,60,scene.location==='New York'?'New York Harbor':scene.location,40,650)+label(49,102,[scene.stamp,skyLabel].filter(Boolean).join(' · '),25)
+  const large=label(48,60,scene.location==='New York'?'New York Harbor':scene.location,40,650)+(skyLabel ? label(49,102,skyLabel,25) : '')
   const small=label(36,67,[scene.location==='New York'?'NY Harbor':scene.location,scene.degrees].filter(Boolean).join(' · '),49,650)
   const weatherLabel=`<style>@media(max-width:550px){.wide{display:none}.small{display:inline}}</style><g font-family="system-ui, sans-serif" fill="#fff" style="text-shadow:0 2px 6px #14264360"><g class="wide">${large}</g><g class="small" display="none">${small}</g></g>`
-  const desc=`${scene.location} · ${scene.stamp} · ${skyLabel}. New York Harbor with Jersey City across the Hudson. ${days.length} dates, ${days[0].date} to ${days.at(-1).date}. Taller buildings mark busier days.`
+  const desc=['New York Harbor with Jersey City across the Hudson',skyLabel].filter(Boolean).join(' · ')
   defs.push(`<clipPath id="frame">${rect(0,0,1800,800,'white',' rx="22"')}</clipPath>`)
   const artwork=sky.join('')+water.join('')+streets.join('')+buildings.map(b=>b.s).join('')+coast.join('')+boats.join('')+bridge(scene,animate)+fx.join('')
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1800" height="800" viewBox="0 0 1800 800" role="img"><title>${esc(desc)}</title><defs>${defs.join('')}</defs><g clip-path="url(#frame)">${artwork}${weatherLabel}</g></svg>\n`

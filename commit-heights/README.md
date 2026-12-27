@@ -18,7 +18,7 @@ Open the SVG on its own and hover over a building for its date and contribution 
 | --- | --- | --- |
 | ![Daylight](https://raw.githubusercontent.com/aidandaly24/aidandaly24/city/noon.png) | ![Rain](https://raw.githubusercontent.com/aidandaly24/aidandaly24/city/rain.png) | ![Snow](https://raw.githubusercontent.com/aidandaly24/aidandaly24/city/snow.png) |
 
-These three studies use the same calendar and simulated weather. GitHub Actions refreshes the main scene hourly at 23 minutes past the hour. The timestamp is the time of the last successful render. Lighting follows local sunrise and sunset, with dawn and dusk for 45 minutes on either side of each transition. Traffic and boats move between refreshes.
+These three studies use the same calendar and simulated weather. GitHub Actions requests a refresh at 23 minutes past each hour. The weather and lighting show the last successful render. The image omits the clock because refreshes can be delayed. Lighting follows local sunrise and sunset, with dawn and dusk for 45 minutes on either side of each transition. Traffic and boats move between refreshes.
 
 ## Use it on your profile
 

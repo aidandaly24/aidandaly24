@@ -102,5 +102,5 @@ export async function weather(config) {
       console.warn('Stale or missing weather observation',name)
     } catch(e) { console.warn('Weather source unavailable',name,e.status) }
   }
-  console.warn('Only the time of the snapshot will be shown.')
+  console.warn('Weather unavailable. Rendering the skyline without a weather label.')
 }

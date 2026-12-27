@@ -20,6 +20,6 @@ save('city',scene,true)
 save('still',scene,false)
 if(process.env.PREVIEWS==='true'){
   for (const [period,sky] of [['night','Snow'],['day','Clear'],['twilight','Rain']]){
-    save(period,{...scene,period,sky,degrees:'',stamp:'Lighting study'},false)
+    save(period,{...scene,period,sky,degrees:''},false)
   }
 }

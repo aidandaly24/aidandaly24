@@ -9,9 +9,4 @@
 
 Software engineer based in New York. I like building fun random side projects.
 
-- [Tailwhip](https://racing.aidan-daly.com) — Race your friends on 12 tracks in your browser.
-- [Deadeye](https://gto.aidan-daly.com) — Replay a poker hand and see what happens if you call.
-- [BlameFrame](https://blameframe.aidan-daly.com) — Find the commit that hid a €68 train fare.
-- [GOAT Hoopers](https://goathoopers.com/stocks) — A stock market for my ten-person fantasy basketball league.
-
 [aidan-daly.com](https://aidan-daly.com)

@@ -18,7 +18,7 @@ Open the SVG on its own and hover over a building for its date and contribution 
 | --- | --- | --- |
 | ![Daylight](https://raw.githubusercontent.com/aidandaly24/aidandaly24/city/noon.png) | ![Rain](https://raw.githubusercontent.com/aidandaly24/aidandaly24/city/rain.png) | ![Snow](https://raw.githubusercontent.com/aidandaly24/aidandaly24/city/snow.png) |
 
-These three studies use the same calendar and simulated weather. The main scene shows the time and conditions at the last successful render. Traffic and boats move between refreshes.
+These three studies use the same calendar and simulated weather. GitHub Actions refreshes the main scene hourly at 23 minutes past the hour. The timestamp is the time of the last successful render. Lighting follows local sunrise and sunset, with dawn and dusk for 45 minutes on either side of each transition. Traffic and boats move between refreshes.
 
 ## Use it on your profile
 
@@ -33,7 +33,7 @@ Replace both instances of `USER/USER` with your profile repository in this snipp
 </picture>
 ```
 
-Change the location label, coordinates, IANA timezone and temperature unit (`fahrenheit` or `celsius`) in the config to use your local weather. The view stays on New York Harbor. The SVG includes the date and count for each day that GitHub returns to the workflow. Keep the default repository token to draw the public calendar.
+Change the location label, coordinates, IANA timezone and temperature unit (`fahrenheit` or `celsius`) in the config to use your local weather. The view stays on New York Harbor. For locations outside the New York station area, include [Weather by Open-Meteo](https://open-meteo.com/) beside the image to credit the source. The SVG includes the date and count for each day that GitHub returns to the workflow. Keep the default repository token to draw the public calendar.
 
 ## How it works
 
@@ -42,6 +42,6 @@ Change the location label, coordinates, IANA timezone and temperature unit (`fah
 - [test.mjs](test.mjs) covers calendar gaps, a leap day, an empty year, daylight saving time, weather fallbacks and SVG references. Run `node --test commit-heights/test.mjs` with Node 22 or newer.
 - The render job has read access. A separate publisher writes the resulting images to the `city` branch. The workflow refreshes the browser screenshots on renderer changes. Select **previews** to update those screenshots during a manual run.
 
-Calendar data from [GitHub](https://docs.github.com/en/graphql). Weather data from [Open-Meteo](https://open-meteo.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with [National Weather Service](https://www.weather.gov/documentation/services-web-api) station observations as a fallback for New York. The renderer maps observations to short condition labels, colors and animation.
+Calendar data from [GitHub](https://docs.github.com/en/graphql). New York weather comes from [National Weather Service](https://www.weather.gov/documentation/services-web-api) stations in Central Park, LaGuardia and Newark. Other locations use [Open-Meteo](https://open-meteo.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The renderer maps observations to short condition labels, colors and animation.
 
 Inspired by [Yoshi's 3D calendar](https://github.com/yoshi389111/github-profile-3d-contrib) and [Thomas Guibert's weather README](https://github.com/thmsgbrt). Original artwork and code, [MIT licensed](LICENSE).

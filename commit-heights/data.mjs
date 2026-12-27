@@ -72,21 +72,24 @@ export function fromStation(props,unit){
   if(!Number.isFinite(c))return
   const text = String(props.textDescription || '').toLowerCase()
   const choices=[[/thunder/,95],[/snow|flurr/,71],[/freezing rain/,66],[/drizzle/,53],[/rain|shower/,61],
-    [/fog|mist/,45],[/partly cloudy/,2],[/mostly clear|few clouds/,1],[/overcast|cloud/,3],[/fair|clear|sunny/,0]]
+    [/fog|mist/,45],[/partly cloudy|partly sunny|scattered/,2],[/mostly clear|mostly sunny|few clouds/,1],[/overcast|cloud|broken/,3],[/fair|clear|sunny/,0]]
   return {current:{time:Date.parse(props.timestamp)/1000,
     temperature_2m:unit==='fahrenheit'?c*1.8+32:c,weather_code:choices.find(([re])=>re.test(text))?.[1]}}
 }
 
-export async function weather(config) {
-  const {latitude,longitude,timezone,unit} = config
+export function weatherSources({latitude,longitude,timezone,unit}) {
+  // The NYC profile runs on station observations. Solar time is calculated locally.
+  if (Math.abs(latitude-40.75)<.18 && Math.abs(longitude+73.98)<.22) {
+    return ['KNYC','KLGA','KEWR'].map(id=>[id,'https://api.weather.gov/stations/'+id+'/observations/latest'])
+  }
   const query = new URLSearchParams({latitude,longitude,timezone,temperature_unit:unit,
     current:'temperature_2m,weather_code,is_day',daily:'sunrise,sunset',forecast_days:'1',timeformat:'unixtime'})
-  // Fixed hosts only. Do not send runner credentials or the account name.
-  const sources=[['Open-Meteo','https://api.open-meteo.com/v1/forecast?'+query]]
-  if (Math.abs(latitude-40.75)<.18 && Math.abs(longitude+73.98)<.22) {
-    for (const id of ['KNYC','KLGA']) sources.push([id,'https://api.weather.gov/stations/'+id+'/observations/latest'])
-  }
-  for(const [name,url] of sources){
+  return [['Open-Meteo','https://api.open-meteo.com/v1/forecast?'+query]]
+}
+
+export async function weather(config) {
+  const {unit} = config
+  for(const [name,url] of weatherSources(config)){
     try{
       const res=execFileSync('curl',['-A','Commit-Heights (https://github.com/aidandaly24/aidandaly24)','--max-time','12',
         '--retry','1','--retry-max-time','15','--fail','-sS',url],{encoding:'utf8',timeout:26000})

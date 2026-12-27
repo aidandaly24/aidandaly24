@@ -1,11 +1,9 @@
 <a href="https://github.com/aidandaly24/aidandaly24/tree/main/commit-heights">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/aidandaly24/aidandaly24/city/still.svg">
-    <img width="100%" src="https://raw.githubusercontent.com/aidandaly24/aidandaly24/city/city.svg" alt="New York Harbor with Jersey City across the Hudson, Lower Manhattan and the Brooklyn Bridge. 365 buildings represent my past year on GitHub.">
+    <img width="100%" src="https://raw.githubusercontent.com/aidandaly24/aidandaly24/city/city.svg" alt="New York Harbor with Jersey City across the Hudson, Lower Manhattan and the Brooklyn Bridge.">
   </picture>
 </a>
-
-<sub><a href="https://github.com/aidandaly24/aidandaly24/tree/main/commit-heights">Commit Heights</a> · 365 days on GitHub, one building per day. Taller means busier. · <a href="https://open-meteo.com/">Weather by Open-Meteo</a></sub>
 
 ## Aidan Daly
 

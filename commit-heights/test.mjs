@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {calendar,fromStation,describe,conditions,localTime} from './data.mjs'
+import {calendar,fromStation,weatherSources,describe,conditions,localTime} from './data.mjs'
 import {render} from './render.mjs'
 
 const raw=Array.from({length:371},(_,i)=>({
@@ -79,4 +79,18 @@ test('the architecture keeps all dates across lighting and weather changes',()=>
     assert.match(svg,/brBridge/)
     assert.ok(svg.length<1500000)
   }
+})
+
+test('New York uses only NWS observations and follows the sun without a weather feed',()=>{
+  const feeds=weatherSources(config)
+  assert.deepEqual(feeds.map(([name])=>name),['KNYC','KLGA','KEWR'])
+  for(const [,url] of feeds) assert.match(url,/^https:\/\/api\.weather\.gov\/stations\//)
+  assert.equal(weatherSources({...config,latitude:51.5,longitude:-.1})[0][0],'Open-Meteo')
+  const samples=[
+    ['2026-12-26T10:00:00Z','night'],['2026-12-26T12:15:00Z','twilight'],
+    ['2026-12-26T17:00:00Z','day'],['2026-12-26T21:35:00Z','twilight'],
+    ['2026-12-27T00:15:00Z','night'],['2026-06-21T22:00:00Z','day'],
+    ['2026-06-22T00:28:00Z','twilight'],['2026-06-22T03:00:00Z','night']
+  ]
+  for(const [utc,period] of samples)assert.equal(conditions(config,Date.parse(utc)).period,period,utc)
 })

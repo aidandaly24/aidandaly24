@@ -1,5 +1,7 @@
 name: Commit Heights
 on:
+  schedule:
+    - cron: '23 * * * *'
   workflow_dispatch:
     inputs:
       previews:
